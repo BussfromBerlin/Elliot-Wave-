@@ -19,3 +19,12 @@ elliot-wave = "elliot_wave.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: tests that fetch live market data",
+]
+testpaths = ["tests"]

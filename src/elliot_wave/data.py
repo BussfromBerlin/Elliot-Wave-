@@ -9,8 +9,9 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from elliot_wave.confluence import IndicatorConfluence, compute_confluence
 from elliot_wave.indicators import macd, rsi, trix
-from elliot_wave.swings import merge_swings, swing_points, swings_to_records
+from elliot_wave.swings import infer_bias_heuristic, merge_swings, swing_points, swings_to_records
 
 TZ_BERLIN = ZoneInfo("Europe/Berlin")
 
@@ -45,6 +46,7 @@ class TimeframeSnapshot:
     swings_recent: list[dict]
     swings_all_count: int
     swings: list[tuple]
+    confluence: IndicatorConfluence | None = None
 
 
 def _as_of_berlin(ts) -> str:
@@ -86,6 +88,9 @@ def analyze_interval(
 
     swing_records = swings_to_records(swings, tail=30)
 
+    bias = infer_bias_heuristic(swings)
+    confluence = compute_confluence(df, wave_bias=bias)
+
     return TimeframeSnapshot(
         key="",
         label="",
@@ -108,6 +113,7 @@ def analyze_interval(
         swings_recent=swing_records,
         swings_all_count=len(swings),
         swings=[(d, p, t) for d, p, t in swings],
+        confluence=confluence,
     )
 
 
