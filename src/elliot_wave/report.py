@@ -6,6 +6,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from elliot_wave.data import TimeframeSnapshot, TZ_BERLIN
+from elliot_wave.swings import infer_bias_heuristic
 
 
 def _fmt_swings(swings: list[dict], n: int = 8) -> str:
@@ -18,16 +19,7 @@ def _fmt_swings(swings: list[dict], n: int = 8) -> str:
 
 
 def _infer_bias(snap: TimeframeSnapshot) -> str:
-    if len(snap.swings) < 4:
-        return "Insufficient swing structure — manual count required"
-    last_four = snap.swings[-4:]
-    types = [t for _, _, t in last_four]
-    prices = [p for _, p, _ in last_four]
-    if types[-1] == "H" and prices[-1] > prices[-3]:
-        return "Bullish sequence (higher high forming)"
-    if types[-1] == "L" and prices[-1] < prices[-3]:
-        return "Bearish sequence (lower low forming)"
-    return "Mixed / corrective — confirm with macro timeframe"
+    return infer_bias_heuristic(snap.swings)
 
 
 def _fib_levels_from_swings(swings: list[tuple]) -> list[tuple[str, float]]:
@@ -84,6 +76,14 @@ def _indicator_paragraph(snap: TimeframeSnapshot) -> str:
         parts.append(f"MACD histogram **{snap.macd_hist}** ({mom} momentum).")
     if snap.trix15 is not None:
         parts.append(f"TRIX(15) **{snap.trix15}**.")
+    if snap.confluence is not None:
+        c = snap.confluence
+        if c.ema200 is not None:
+            parts.append(
+                f"EMA200 **{c.ema200}** ({'above' if c.price_above_ema200 else 'below'})."
+            )
+        parts.append(f"Ichimoku **{c.ichimoku_cloud}** cloud; TSI **{c.tsi}**.")
+        parts.append(f"TRIX stack **{c.trix_stack}**; A/D vs price **{c.ad_vs_price}**.")
     if snap.vol_vs_20ma is not None:
         parts.append(f"Volume vs 20-day MA: **{snap.vol_vs_20ma}x**.")
     return " ".join(parts) if parts else "_Indicators unavailable._"
@@ -188,6 +188,18 @@ def build_report(
         snap = snapshots.get(key)
         if snap:
             lines.append(f"- **{snap.label}:** {_indicator_paragraph(snap)}")
+
+    primary_conf = primary.confluence if primary else None
+    if primary_conf and primary_conf.bullets:
+        lines.extend(
+            [
+                "",
+                "### EOD indicator confluence (primary timeframe)",
+                "",
+            ]
+        )
+        for b in primary_conf.bullets:
+            lines.append(f"- {b}")
 
     lines.extend(
         [

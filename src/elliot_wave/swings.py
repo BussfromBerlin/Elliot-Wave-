@@ -47,6 +47,19 @@ def merge_swings(highs: list[tuple], lows: list[tuple]) -> list[SwingPoint]:
     return merged
 
 
+def infer_bias_heuristic(swings: list[SwingPoint] | list[tuple]) -> str:
+    if len(swings) < 4:
+        return "Insufficient swing structure — manual count required"
+    last_four = swings[-4:]
+    types = [t for _, _, t in last_four]
+    prices = [p for _, p, _ in last_four]
+    if types[-1] == "H" and prices[-1] > prices[-3]:
+        return "Bullish sequence (higher high forming)"
+    if types[-1] == "L" and prices[-1] < prices[-3]:
+        return "Bearish sequence (lower low forming)"
+    return "Mixed / corrective — confirm with macro timeframe"
+
+
 def swings_to_records(swings: list[SwingPoint], tail: int | None = None) -> list[dict]:
     subset = swings[-tail:] if tail else swings
     out = []

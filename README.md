@@ -30,7 +30,8 @@ python -m elliot_wave analyze AAPL --focus daily
 | --- | --- |
 | `src/elliot_wave/cli.py` | CLI entry and `analyze` command |
 | `src/elliot_wave/data.py` | yfinance fetch and timeframe snapshots |
-| `src/elliot_wave/indicators.py` | RSI, MACD, TRIX |
+| `src/elliot_wave/indicators.py` | EMA, RSI, MACD, TRIX, TSI, Ichimoku, A/D |
+| `src/elliot_wave/confluence.py` | EOD/dashboard confluence (EMA200, Ichimoku, TRIX stack, A/D divergence) |
 | `src/elliot_wave/swings.py` | Swing high/low detection |
 | `src/elliot_wave/report.py` | Markdown report builder |
 
